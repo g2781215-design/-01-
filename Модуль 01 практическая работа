@@ -1,0 +1,133 @@
+#include <iostream>
+#include <vector>
+#include <string>
+
+using namespace std;
+
+// ===== Базовый класс Vehicle =====
+class Vehicle {
+protected:
+    string brand;
+    string model;
+    int year;
+
+public:
+    Vehicle(string b, string m, int y)
+        : brand(b), model(m), year(y) {}
+
+    virtual void startEngine() {
+        cout << brand << " " << model << ": двигатель запущен\n";
+    }
+
+    virtual void stopEngine() {
+        cout << brand << " " << model << ": двигатель остановлен\n";
+    }
+
+    virtual void info() {
+        cout << brand << " " << model << " (" << year << ")" << endl;
+    }
+
+    virtual ~Vehicle() {}
+};
+
+// ===== Класс Car =====
+class Car : public Vehicle {
+private:
+    int doors;
+    string transmission;
+
+public:
+    Car(string b, string m, int y, int d, string t)
+        : Vehicle(b, m, y), doors(d), transmission(t) {}
+
+    void info() override {
+        cout << "Автомобиль: ";
+        Vehicle::info();
+        cout << "Дверей: " << doors
+             << ", Трансмиссия: " << transmission << endl;
+    }
+};
+
+// ===== Класс Motorcycle =====
+class Motorcycle : public Vehicle {
+private:
+    string bodyType;
+    bool hasBox;
+
+public:
+    Motorcycle(string b, string m, int y, string body, bool box)
+        : Vehicle(b, m, y), bodyType(body), hasBox(box) {}
+
+    void info() override {
+        cout << "Мотоцикл: ";
+        Vehicle::info();
+        cout << "Тип: " << bodyType
+             << ", Бокс: " << (hasBox ? "есть" : "нет") << endl;
+    }
+};
+
+// ===== Класс Garage (композиция) =====
+class Garage {
+private:
+    vector<Vehicle*> vehicles;
+
+public:
+    void addVehicle(Vehicle* v) {
+        vehicles.push_back(v);
+        cout << "Транспорт добавлен в гараж\n";
+    }
+
+    void removeVehicle(int index) {
+        if (index >= 0 && index < vehicles.size()) {
+            vehicles.erase(vehicles.begin() + index);
+            cout << "Транспорт удален из гаража\n";
+        }
+    }
+
+    void showVehicles() {
+        for (auto v : vehicles) {
+            v->info();
+        }
+    }
+};
+
+// ===== Класс Fleet =====
+class Fleet {
+private:
+    vector<Garage> garages;
+
+public:
+    void addGarage(const Garage& g) {
+        garages.push_back(g);
+        cout << "Гараж добавлен\n";
+    }
+
+    void removeGarage(int index) {
+        if (index >= 0 && index < garages.size()) {
+            garages.erase(garages.begin() + index);
+            cout << "Гараж удален\n";
+        }
+    }
+
+    Garage& getGarage(int index) {
+        return garages[index];
+    }
+};
+
+// ===== Тестирование =====
+int main() {
+    Car car1("Toyota", "Camry", 2020, 4, "Автомат");
+    Motorcycle moto1("Yamaha", "R1", 2019, "Спорт", true);
+
+    Garage garage1;
+    garage1.addVehicle(&car1);
+    garage1.addVehicle(&moto1);
+
+    Fleet fleet;
+    fleet.addGarage(garage1);
+
+    cout << "\nСодержимое гаража:\n";
+    fleet.getGarage(0).showVehicles();
+
+    return 0;
+}
